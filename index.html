@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Batalha Cartesiana</title>
-<meta name="claude:search" content="Jogo educativo online com sons, temas e skins.  de estratégia por turnos inspirado em Worms. Os jogadores escolhem funções afim, modular, quadrática ou exponencial e ajustam coeficientes para destruir objetos a partir da origem no plano cartesiano. Visual cartoon em folha de caderno quadriculado, funciona no celular, mostra fórmula, tabela de valores e dicas.">
+<meta name="claude:search" content="Jogo educativo de funções no plano cartesiano, inspirado em Worms. Jogadores escolhem função afim, modular, quadrática ou exponencial e ajustam coeficientes para atingir alvos. Modos: clássico, mira oculta, precisão, por família e mesmo alvo com funções diferentes. Modo professor configura alvos e disparos; registro de tentativas com explicações. Visual de caderno quadriculado.">
 <script>window.MathJax={startup:{typeset:false},svg:{fontCache:"global"}}</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -49,7 +49,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulatio
 .in:focus{outline:3px solid #ffd43b}.in.bad{border-color:var(--p2);color:var(--p2);background:#ffe3e3}
 .fm{font-size:16px;color:var(--fm);overflow-x:auto;white-space:nowrap;padding:6px 0}
 .fs{font-size:15px;color:var(--ok);overflow-x:auto;white-space:nowrap;padding:4px 0}
-.tb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.tb{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:6px;margin-top:6px}.tb .z{border-width:3px;font-weight:700}
 .tb div{background:var(--card2);border:2px solid var(--line);border-radius:9px;padding:5px 2px;text-align:center;font-size:12px}
 .tb .bad{opacity:.45;text-decoration:line-through}
 #hint{font-size:16px;line-height:1.4;color:var(--tx);background:var(--hint);border:2.5px solid var(--ok);border-radius:12px;padding:8px 10px;margin-top:8px}
@@ -63,11 +63,13 @@ mjx-container{margin:0!important;outline:none}.tb mjx-container{font-size:90%}
 :root[data-theme=noite]{color-scheme:dark;--bg:#12142a;--card:#1d2040;--card2:#2a2f5c;--line:#7c83e8;--tx:#eef0ff;--mut:#a9aee0;--ac:#ffa94d;--ok:#69db7c;--hint:#1b3a2c;--hpbg:#2a2f5c;--fm:#ff8fb8;--ovbg:#12142aeb;--body:#12142a}
 :root[data-theme=neon]{color-scheme:dark;--bg:#050a06;--card:#0c160d;--card2:#14281a;--line:#39ff14;--tx:#d4ffd0;--mut:#7fcf72;--ac:#ffe600;--ok:#39ff14;--hint:#0f2a14;--hpbg:#14281a;--fm:#ff6ec7;--ovbg:#050a06eb;--body:#050a06}
 .btn.on,.w.sel{color:#14141f}.w.sel small{color:#444}.in:disabled,.w:disabled{opacity:.6}[hidden]{display:none!important}
-#st{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center;padding:14px;overflow:auto}#st.show{display:flex}
+#st,#rg{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;align-items:center;justify-content:center;padding:14px;overflow:auto}#st.show,#rg.show{display:flex}
 .stc{max-width:540px;width:100%;margin:auto;background:var(--card);border:2.5px solid var(--line);border-radius:18px;padding:16px;box-shadow:5px 5px 0 var(--line);text-align:center}
-#st h3{font:700 16px Fredoka,sans-serif;margin:14px 0 6px}.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:6px}
+#st h3,#rg h3{font:700 16px Fredoka,sans-serif;margin:14px 0 6px}.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:6px}
 #st .go{font-size:22px;padding:10px 28px;margin-top:14px;background:#ff6b6b;color:#fff;text-shadow:2px 2px 0 var(--line)}#onS{min-height:24px;margin-top:6px;font-size:16px}#jc{text-transform:uppercase;width:130px}
 .btn .sw{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--line);vertical-align:-2px;margin-right:7px}.btn small{display:block;font:400 17px 'Patrick Hand',sans-serif;opacity:.85;margin-top:2px;letter-spacing:1px}#st .btn{min-width:96px}
+.tcfg{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin-top:8px;font-size:15px}.tcfg label{display:flex;flex-direction:column;gap:3px}.tcfg .in{width:100%;height:40px;font-size:16px}.tcfg .wide{grid-column:1/3}.prof summary{cursor:pointer;font:500 16px Fredoka,sans-serif;margin-top:8px}
+.rgt{width:100%;border-collapse:collapse;font-size:13px;text-align:left}.rgt td,.rgt th{border:1.5px solid var(--line);padding:3px 5px}#rg .stc{max-width:780px}#log small{font-size:16px;display:block;margin-top:4px}
 </style>
 </head>
 <body>
@@ -79,14 +81,22 @@ mjx-container{margin:0!important;outline:none}.tb mjx-container{font-size:90%}
 <div id="onl" hidden><div class="chips"><button class="btn" id="bHost">Criar sala</button></div>
 <div class="chips"><input id="jc" class="in mono" maxlength="5" placeholder="CÓDIGO" autocomplete="off"><button class="btn" id="bJoin">Entrar na sala</button></div>
 <p id="onS"></p><p style="font-size:14px;color:var(--mut)">Quem cria a sala define a skin e reinicia o mapa. Cada um joga no seu aparelho.</p></div>
+<h3>Desafio</h3><div class="chips" id="chC"></div><p id="chD" style="font-size:15px;color:var(--mut);min-height:20px"></p>
+<details class="prof"><summary>👩‍🏫 Modo professor</summary><div class="tcfg">
+<label>Disparos por jogador<input id="cS" class="in mono" type="number" min="1" max="15"></label>
+<label>Quantidade de alvos<input id="cT" class="in mono" type="number" min="1" max="12"></label>
+<label>Tolerância ± (Precisão)<input id="cTol" class="in mono" type="number" step="0.05" min="0.05" max="1"></label>
+<label>Família (Por família)<select id="cF" class="in mono"><option value="afim">Afim</option><option value="modular">Modular</option><option value="quad">Quadrática</option><option value="exp">Exponencial</option></select></label>
+<label class="wide">Alvos personalizados (x;y;vidas), separados por vírgula<input id="cCu" class="in mono" placeholder="3;2;1, -4;5;2"></label></div></details>
 <button class="btn go" id="bGo">Jogar</button></div></div>
+<div id="rg"><div class="stc"><h1 style="font-size:28px">Registro</h1><div id="rgB" style="text-align:left"></div><div class="chips" style="margin-top:12px"><button class="btn" id="rgC">Copiar CSV</button><button class="btn" id="rgX">Fechar</button></div><textarea id="rgT" hidden readonly style="width:100%;height:90px"></textarea></div></div>
 <div class="app">
 <header>
   <h1>Batalha Cartesiana<small>Funções reais no plano cartesiano</small></h1>
   <div class="tools">
     <button class="btn" id="bMode">Menu</button><button class="btn" id="bSnd">Som: ligado</button>
     <button class="btn on" id="bPrev">Mira: ON</button>
-    <button class="btn" id="bNew">Novo mapa</button>
+    <button class="btn" id="bNew">Novo mapa</button><button class="btn" id="bRg">Registro</button>
   </div>
 </header>
 <div class="score">
@@ -97,8 +107,8 @@ mjx-container{margin:0!important;outline:none}.tb mjx-container{font-size:90%}
   <section class="stage">
     <div class="cv" id="cv"><canvas id="c"></canvas><div class="ban" id="ban"></div><div class="cur mono" id="cur">toque no plano</div>
       <div id="ov"><div><div style="font-size:44px">🏆</div><h2 id="ovT"></h2><p id="ovD"></p><button class="btn" style="padding:12px 22px;font-size:14px" id="bAgain">Jogar de novo</button></div></div></div>
-    <div id="log">Escolha a função, ajuste os coeficientes e dispare!</div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mut)"><span><i style="color:#69db7c">■</i> 1 vida</span><span><i style="color:#ffd43b">■</i> 2 vidas</span><span><i style="color:#ff922b">■</i> 3 vidas</span><span><i style="color:#cc5de8">■</i> 4 vidas</span></div>
+    <div id="log" role="status" aria-live="polite">Escolha a função, ajuste os coeficientes e dispare!</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--mut)"><span><i style="color:#69db7c">■</i> ① 1 vida</span><span><i style="color:#ffd43b">■</i> ② 2 vidas</span><span><i style="color:#ff922b">■</i> ③ 3 vidas</span><span><i style="color:#cc5de8">■</i> ④ 4 vidas</span><span>J1: linha contínua · J2: tracejada</span></div>
   </section>
   <section class="panel">
     <div class="box"><h2>1 · Arma (função) <span id="who" class="mono"></span></h2><div class="wp" id="wp"></div></div>
@@ -129,25 +139,49 @@ function fmt(v){if(Math.abs(v)<1e-9)return'0';for(let d=1;d<=12;d++){const n=Mat
 const P=v=>v<0?`(${fmt(v)})`:fmt(v);
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function fn(w,v,dx){const a=V(v.a),c=V(v.c||0);if(w=='afim')return a*dx+c;if(w=='modular'){const h=V(v.h);return a*(Math.abs(dx-h)-Math.abs(h))+c}if(w=='quad')return a*dx*dx+V(v.b)*dx+c;return a*(Math.pow(V(v.b),dx)-1)+c}
-const SH=5;let S={score:[0,0],shots:[SH,SH],pl:[],ob:[],online:false,net:{me:0},sk:0,th:'caderno',turn:0,ws:['afim','afim'],vs:[0,1].map(()=>{const o={};Object.keys(W).forEach(k=>o[k]={...W[k].d});return o}),get w(){return this.ws[this.turn]},set w(x){this.ws[this.turn]=x},get v(){return this.vs[this.turn]},dir:1,prev:true,bot:false,busy:false,shot:null,trails:[],parts:[],over:false,fx:[],cy:0};
+let SH=5;const CFG0={mode:"normal",shots:5,targets:7,tol:.25,fam:"afim",custom:""};let S={cfg:{...CFG0},hist:[],q:0,lock:null,score:[0,0],shots:[SH,SH],pl:[],ob:[],online:false,net:{me:0},sk:0,th:'caderno',turn:0,ws:['afim','afim'],vs:[0,1].map(()=>{const o={};Object.keys(W).forEach(k=>o[k]={...W[k].d});return o}),get w(){return this.ws[this.turn]},set w(x){this.ws[this.turn]=x},get v(){return this.vs[this.turn]},dir:1,prev:true,bot:false,busy:false,shot:null,trails:[],parts:[],over:false,fx:[],cy:0};
 S.sym=[0,2];
 function inside(o,x,y){const dx=x-o.x,dy=y-o.y;
  if(o.t=='r')return Math.abs(dx)<=o.w/2&&Math.abs(dy)<=o.h/2;
  if(o.t=='c')return Math.hypot(dx,dy)<=o.w/2;
  if(dy<-o.h/2||dy>o.h/2)return false;const f=(o.h/2-dy)/o.h;return Math.abs(dx)<=o.w/2*f}
-function hitObs(x,y){return S.ob.find(o=>inside(o,x,y))}
+function hitObs(x,y){return S.cfg.mode=="precisao"?S.ob.find(o=>Math.abs(x-o.x)<.026&&Math.abs(y-o.y)<=S.cfg.tol):S.ob.find(o=>inside(o,x,y))}
 const LC=[,'#69db7c','#ffd43b','#ff922b','#cc5de8'];const OT=[1,2,3,4].map(k=>({hp:k,w:1,h:1}));
 function spot(o){for(let k=0;k<300;k++){const x=R(-10,10),y=R(-4,6);
   if(Math.abs(x)<o.w/2+1.5&&Math.abs(y)<o.h/2+1.5)continue;
   if(S.ob.some(z=>z!==o&&Math.abs(z.x-x)<(z.w+o.w)/2+1&&Math.abs(z.y-y)<(z.h+o.h)/2+1))continue;
   if(o.x==x&&o.y==y)continue;o.x=x;o.y=y;return true}return false}
-function gen(){S.ob=[];S.pl=[{x:0,y:0,hp:100},{x:0,y:0,hp:100}];
+const rg=(a,b)=>Array.from({length:b-a+1},(_,i)=>""+(a+i));
+const POOL={afim:{a:["-2","-1","1","2","1/2","-1/2"],c:rg(-3,4)},modular:{a:["-1","1","2","1/2"],h:rg(-4,4),c:rg(-2,4)},quad:{a:["-1","1","1/2","-1/2","-1/4"],b:rg(-2,2),c:rg(-2,4)},exp:{a:["1","-1","2","1/2"],b:["2","3","1/2"],c:rg(-2,4)}};
+const MODES={normal:["Clássico","Mira opcional; cada acerto vale 1 ponto."],desafio:["Mira oculta","Sem mira e sem dica: calcule os pontos antes de atirar."],precisao:["Precisão","Só vale passar pelo centro do alvo (dentro da tolerância). Aproximado não é igual!"],familia:["Por família","Só a família escolhida é permitida; os alvos foram construídos por uma função dela."],mesmo:["Mesmo alvo","Cada alvo resiste a 4 acertos, e cada acerto deve usar uma família diferente."]};
+const GOAL={afim:"os 4 alvos estão sobre uma mesma reta. Descubra a e c.",modular:"os 4 alvos estão sobre um mesmo gráfico em V. Descubra a, b e c.",quad:"os 4 alvos estão sobre uma mesma parábola. Descubra a, b e c.",exp:"os 4 alvos estão sobre uma mesma curva exponencial. Descubra a, b e c.",mesmo:"atinja o mesmo alvo com famílias diferentes (letras ao lado do alvo = famílias já usadas).",precisao:"a curva precisa passar pelo centro do alvo: f(x) = y."};
+function mk(x,y,hp){return{hp,max:hp,w:1,h:1,t:"r",x,y,born:Date.now(),fix:true,u:[]}}
+function genCustom(){const c=S.cfg;if(c.mode=="mesmo"||c.mode=="familia")return false;const cl=(v,a,b)=>Math.round(Math.max(a,Math.min(b,v)));
+ const cu=c.custom.split(",").map(t=>t.trim().split(";").map(Number)).filter(a=>a.length>=2&&a.every(isFinite));if(!cu.length)return false;
+ cu.slice(0,14).forEach(([x,y,h])=>S.ob.push(mk(cl(x,-11,11),cl(y,-5,7),cl(h||1,1,4))));return true}
+function genFam(){const w=S.cfg.fam;for(let k=0;k<4000;k++){const v={};for(const key in POOL[w]){const l=POOL[w][key];v[key]=l[R(0,l.length-1)]}
+ const xs=[];while(xs.length<4){const x=R(-9,9);if(Math.abs(x)>=2&&!xs.some(z=>Math.abs(z-x)<2))xs.push(x)}
+ const ys=xs.map(x=>fn(w,v,x));if(ys.every(y=>Math.abs(y-Math.round(y))<1e-9&&y>=-4&&y<=6)&&new Set(ys.map(Math.round)).size>1){S.ob=xs.map((x,i)=>mk(x,Math.round(ys[i]),1));S.sol=W[w].n+": "+Object.entries(v).map(([k,x])=>(k=="h"?"b":k)+"="+x).join(", ");return true}}return false}
+function why(r,hit,rep,w,v){const t=[],P=S.cfg.mode=="precisao";
+ hit.forEach(o=>{const y=fn(w,v,o.x),d=Math.abs(y-o.y);t.push(`✅ f(${o.x}) = ${fmt(y)}`+(P?(d<1e-9?` = ${o.y}: igualdade exata.`:` ≈ ${o.y} (diferença ${fmt(d)}, dentro de ±${S.cfg.tol}).`):`: dentro do alvo (centro y = ${o.y}).`))});
+ (r.nr||[]).filter(o=>!hit.includes(o)).forEach(o=>t.push(`⚠️ Passou perto de (${o.x};${o.y}), mas f(${o.x}) = ${fmt(fn(w,v,o.x))} ≠ ${o.y}. Perto não é igual!`));
+ rep.forEach(o=>t.push(`🔁 ${W[w].n} já foi usada neste alvo. Escolha outra família!`));
+ if(!hit.length&&!rep.length&&S.ob.length){const c=S.ob.map(o=>({o,y:fn(w,v,o.x)})).sort((A,B)=>Math.abs(A.y-A.o.y)-Math.abs(B.y-B.o.y))[0],d=c.y-c.o.y;
+  t.push(`🔎 Alvo mais próximo: (${c.o.x};${c.o.y}). Em x = ${c.o.x}, f(${c.o.x}) = ${fmt(c.y)}${c.y>Y1||c.y<Y0?" (fora do plano)":""}: ${d>0?"acima":"abaixo"} do centro por ${fmt(Math.abs(d))}. ${d>0?"Diminua":"Aumente"} a altura da curva em x = ${c.o.x}.`)}
+ return t.join("<br>")}
+function saveMatch(a,b){try{const l=JSON.parse(ld("bc_log")||"[]");l.unshift({d:new Date().toLocaleString("pt-BR"),m:MODES[S.cfg.mode][0],s:a+"×"+b,n:S.hist.length,h:S.hist.filter(r=>r.ok).length});sv("bc_log",JSON.stringify(l.slice(0,20)))}catch(e){}}
+function cfgUI(){const c=S.cfg;$("chC").innerHTML=Object.keys(MODES).map(k=>`<button class="btn${k==c.mode?" on":""}" data-ch="${k}">${MODES[k][0]}</button>`).join("");$("chD").textContent=MODES[c.mode][1];$("cS").value=c.shots;$("cT").value=c.targets;$("cTol").value=c.tol;$("cF").value=c.fam;$("cCu").value=c.custom}
+function readCfg(){const c=S.cfg,n=(id,a,b,d)=>{const v=parseFloat($(id).value.replace(",","."));return isFinite(v)?Math.min(b,Math.max(a,v)):d};c.shots=Math.round(n("cS",1,15,5));c.targets=Math.round(n("cT",1,12,7));c.tol=n("cTol",.05,1,.25);c.fam=$("cF").value;c.custom=$("cCu").value;sv("bc_cfg",JSON.stringify(c))}
+function csv(){return"n,jogador,funcao,coeficientes,acertos,explicacao\n"+S.hist.map(r=>[r.n,r.j?"J2":"J1",r.w,r.p,r.ok,'"'+r.ex.replace(/"/g,"'")+'"'].join(",")).join("\n")}
+function rgShow(){let l=[];try{l=JSON.parse(ld("bc_log")||"[]")}catch(e){}
+ $("rgB").innerHTML=`<h3>Tentativas desta partida</h3><div style="overflow-x:auto"><table class="rgt"><tr><th>#</th><th>Jogador</th><th>Função</th><th>Coef.</th><th>Resultado</th><th>Explicação</th></tr>${S.hist.map(r=>`<tr><td>${r.n}</td><td>${r.j?"J2":"J1"}</td><td>${r.w}</td><td>${r.p}</td><td>${r.ok?"✅ "+r.ok:"❌ 0"}</td><td>${r.ex}</td></tr>`).join("")||'<tr><td colspan="6">Nenhum disparo ainda.</td></tr>'}</table></div><h3>Partidas anteriores (neste aparelho)</h3>${l.map(x=>`<div>${x.d} · ${x.m} · placar ${x.s} · ${x.h}/${x.n} tentativas certeiras</div>`).join("")||"Nenhuma partida concluída."}`;$("rgT").hidden=true;$("rg").classList.add("show")}
+function gen(){S.ob=[];S.q=0;S.sol="";S.pl=[{x:0,y:0,hp:100},{x:0,y:0,hp:100}];if(genCustom())return;const cf=S.cfg;if(cf.mode=="familia"&&genFam())return;if(cf.mode=="mesmo"){S.q=cf.targets-1;const n=mk(99,99,4);if(spot(n))S.ob.push(n);return}
  const ts=OT.slice().sort(()=>Math.random()-.5);
- for(let n=0;n<7;n++){const o={...ts[n%4],max:ts[n%4].hp,born:Date.now(),t:'r',x:99,y:99};if(spot(o)){S.ob.push(o)}}}
-function sim1(w,v,dir){const pts=[];let ob=null;
- for(let i=1;i<=600;i++){const x=dir*i*.05,y=fn(w,v,x);if(x<X0||x>X1||Math.abs(y)>1e4)break;pts.push([x,y]);const o=hitObs(x,y);if(o){ob=o;break}}
- return{pts,ob}}
-function sim(w,v){const a=sim1(w,v,1),b=sim1(w,v,-1);return{br:[a,b],c:V(v.c||0),ob:[a.ob,b.ob].filter(Boolean)}}
+ for(let n=0;n<S.cfg.targets;n++){const o={...ts[n%4],max:ts[n%4].hp,born:Date.now(),t:'r',x:99,y:99};if(spot(o)){S.ob.push(o)}}}
+function sim1(w,v,dir){const pts=[],nr=new Set();let ob=null;
+ for(let i=1;i<=600;i++){const x=dir*i*.05,y=fn(w,v,x);if(x<X0||x>X1||Math.abs(y)>1e4)break;pts.push([x,y]);const o=hitObs(x,y);if(o){ob=o;break}if(S.cfg.mode=="precisao"){const z=S.ob.find(q=>inside(q,x,y));if(z)nr.add(z)}}
+ return{pts,ob,nr:[...nr]}}
+function sim(w,v){const a=sim1(w,v,1),b=sim1(w,v,-1);return{br:[a,b],c:V(v.c||0),ob:[a.ob,b.ob].filter(Boolean),nr:[...a.nr,...b.nr]}}
 const me=()=>S.pl[S.turn],foe=()=>S.pl[1-S.turn];
 // ---------- UI ----------
 function build(){
@@ -190,7 +224,7 @@ function upd(){
  else{const b=V(v.b),up=a*Math.log(b)>0;gf='y=c+a\\left(b^{x}-1\\right)\\;(a\\neq0,\\,b>0,\\,b\\neq1)';g=`y = ${PL(c)} + ${PL(a)}\\left(\\left(${L$(b)}\\right)^{x} - 1\\right)`;s=`\\text{${up?'crescente':'decrescente'}}\\;\\;\\text{assíntota horizontal }y=${L$(c-a)}`}
  $('gf').innerHTML='forma geral: '+m(gf);
  $('fm').innerHTML=M(g);$('fm').innerHTML=M(g);$('fs').innerHTML=M(s);
- let t='';for(const k of [-3,-2,-1,1,2,3]){const x=k,y=fn(w,v,k),bad=x<X0||x>X1||y>Y1||y<Y0;t+=`<div class="${bad?'bad':''}">${m(`(${x};\\,${L$(y)})`)}</div>`}
+ let t='';for(const k of [-3,-2,-1,0,1,2,3]){const x=k,y=fn(w,v,k),bad=x<X0||x>X1||y>Y1||y<Y0;t+=`<div class="${bad?'bad':''}${k==0?' z':''}">${m(`(${x};\\,${L$(y)})`)}</div>`}
  $('tb').innerHTML=t;
  let h='';const tg=S.ob.slice().sort((A,B)=>Math.hypot(A.x,A.y)-Math.hypot(B.x,B.y))[0];
  if(S.prev&&tg){const dx=tg.x,dy=tg.y,yA=fn(w,v,dx),df=yA-dy,ins=Math.abs(df)<=tg.h/2;
@@ -198,14 +232,14 @@ function upd(){
    quad:`a parábola passa por ${m(`(0;\\,${L$(c)})`)}. Como ${m('a')} e ${m('b')} alteram a altura em ${m('x='+dx)}?`,
    modular:`o vértice fica em ${m('x=b')}. Como a abertura e o deslocamento alteram a altura em ${m('x='+dx)}?`,
    exp:`o sinal de ${m('x')} importa: em ${m('x='+dx)} o expoente é ${dx<0?'negativo':'positivo'}, então ${m(`b^{${dx}}`)} ${dx<0?'fica menor que 1 se b>1 e maior que 1 se 0<b<1':'fica maior que 1 se b>1 e menor que 1 se 0<b<1'}. Como a base e o sinal de ${m('a')} mudam a altura?`}[w];
-  h=`<b>Dica de apoio.</b> Objeto mais próximo (${tg.hp} vida(s)): centro em ${m(`(${dx};\\,${dy})`)}. Em ${m('x='+dx)}, a curva atual dá ${m('y='+L$(yA))}, ${ins?'dentro da altura do objeto':(df>0?'acima do objeto':'abaixo do objeto')}.<br>Pense: ${q}<br><small>Esta dica considera só um objeto. Analise os outros alvos e verifique se a curva é barrada antes por outro objeto.</small>`} else if(!S.prev)h='Modo professor: mira desligada. Calcule os pontos antes de atirar!';
- $('hint').innerHTML=h;
+  h=`<b>Dica de apoio.</b> Objeto mais próximo (${tg.hp} vida(s)): centro em ${m(`(${dx};\\,${dy})`)}. Em ${m('x='+dx)}, a curva atual dá ${m('y='+L$(yA))}, ${ins?'dentro da altura do objeto':(df>0?'acima do objeto':'abaixo do objeto')}.<br>Pense: ${q}<br><small>Esta dica considera só um objeto. Analise os outros alvos e verifique se a curva é barrada antes por outro objeto.</small>`} else if(!S.prev)h='Mira desligada. Calcule os pontos antes de atirar!';
+ {const gm=S.cfg.mode=='familia'?GOAL[S.cfg.fam]:GOAL[S.cfg.mode]||'';if(gm)h='<b>Objetivo:</b> '+gm+'<br>'+h}$('hint').innerHTML=h;
  S.pv=sim(w,v);
  [0,1].forEach(i=>{$('hp'+i).style.width=(S.shots[i]/SH*100)+'%';$('co'+i).textContent=`${S.score[i]} pts · ${S.shots[i]} tiros`;
   $('sy'+i).textContent=SYM[S.sym[i]][0];$('nm'+i).textContent=(i&&S.bot?'Bot ':'J'+(i+1)+' ')+SYM[S.sym[i]][1];$('pc'+i).classList.toggle('act',S.turn==i&&!S.over)});
  const bn=$('ban');bn.style.setProperty('--c',COL[S.turn]);bn.textContent=`Vez de ${SYM[S.sym[S.turn]][0]} — ${S.turn&&S.bot?'Bot':'Jogador '+(S.turn+1)}${S.online&&S.turn==S.net.me?' (você)':''}`;
  $('fire').disabled=S.busy||S.over||(S.bot&&S.turn==1)||(S.online&&S.turn!=S.net.me);
- const lock=S.online&&S.turn!=S.net.me;document.querySelectorAll('#prs input').forEach(i=>i.disabled=lock);document.querySelectorAll('.w').forEach(b=>b.disabled=lock);
+ const lock=S.online&&S.turn!=S.net.me;document.querySelectorAll('#prs input').forEach(i=>i.disabled=lock);document.querySelectorAll('.w').forEach(b=>b.disabled=lock||(S.lock&&b.dataset.w!=S.lock));
  tex($('gf'),$('org'),$('fm'),$('fs'),$('tb'),$('hint'));
 }
 const log=m=>$('log').innerHTML=m;
@@ -227,7 +261,7 @@ const SFX={click:()=>tone(660,.05,'square',.05),fire:()=>tone(250,.4,'sawtooth',
 const sfx=n=>{try{SFX[n]()}catch(e){}};
 const send=d=>{try{CONN&&CONN.open&&CONN.send(d)}catch(e){}};
 const sync=()=>{if(S.online&&S.turn==S.net.me)send({t:'cfg',i:S.turn,w:S.w,v:S.v[S.w]})};
-const ob2=()=>S.ob.map(o=>({hp:o.hp,max:o.max,w:o.w,h:o.h,t:o.t,x:o.x,y:o.y}));
+const ob2=()=>S.ob.map(o=>({hp:o.hp,max:o.max,w:o.w,h:o.h,t:o.t,x:o.x,y:o.y,u:o.u,fix:o.fix}));
 const ST=t=>$('onS').textContent=t;
 function leave(){try{CONN&&CONN.close()}catch(e){}try{PEER&&PEER.destroy()}catch(e){}CONN=PEER=null;S.online=false}
 function wire(c,me){if(CONN&&CONN!==c){c.close();return}CONN=c;S.net.me=me;
@@ -250,27 +284,27 @@ function onMsg(d){if(!d||!d.t)return;
  else if(d.t=='sym'){S.sym[d.i]=d.v;upd()}
  else if(d.t=='again')newGame()}
 function applyState(d){const pv=S.ob;S.ob=d.ob.map(o=>({...o,born:pv.some(p=>p.x==o.x&&p.y==o.y&&p.hp==o.hp)?0:Date.now()}));
- d.hs.forEach(h=>{S.fx.push({x:h.x,y:h.y,t:1,c:LC[h.hp]});boom(h.x,h.y,'#c68642',30)});S.score=d.score;S.shots=d.shots;log(d.msg);sfx(d.hs.length?(d.dead?'kill':'hit'):'miss');upd();
+ d.hs.forEach(h=>{S.fx.push({x:h.x,y:h.y,t:1,c:LC[h.hp]});boom(h.x,h.y,'#c68642',30)});S.score=d.score;S.shots=d.shots;S.q=d.q||0;if(d.rec)S.hist.push(d.rec);log(d.msg);sfx(d.hs.length?(d.dead?'kill':'hit'):'miss');upd();
  if(!S.ob.length||(S.shots[0]<=0&&S.shots[1]<=0)){end();return}setTimeout(next,1100)}
 const again=()=>{if(S.online&&S.net.me==1){send({t:'again'});return}newGame()};
 // ---------- Jogo ----------
 function aim(){S.dir=foe().x>me().x?1:-1}
-function newGame(st){S.turn=0;S.await=false;S.pend=null;S.pw=null;S.over=false;S.busy=false;S.shot=null;S.trails=[];S.parts=[];S.score=[0,0];S.shots=[SH,SH];if(st){S.ob=st.ob.map(o=>({...o,born:Date.now()}));S.pl=[{x:0,y:0,hp:100},{x:0,y:0,hp:100}]}else gen();if(S.online&&S.net.me==0)send({t:'init',ob:ob2(),skin:S.sk,sym:S.sym});$('ov').classList.remove('show');upd();log(`Nova partida! Cada jogador tem a sua própria função e os seus próprios coeficientes. Cada jogador tem ${SH} tiros, sempre a partir do eixo y, no ponto (0; c). Cada acerto vale 1 ponto e o objeto atingido muda de lugar. Vence quem somar mais!`);sync()}
-function fire(rem){if(S.busy||S.over)return;if(S.online&&!rem&&S.turn!=S.net.me)return;if(S.online&&!rem)send({t:'fire',w:S.w,v:S.v[S.w]});sfx('fire');const r=sim(S.w,S.v[S.w]);S.shots[S.turn]--;S.busy=true;S.shot={r,i:0,c:COL[S.turn]};upd()}
+function newGame(st){if(st&&st.cfg)S.cfg=st.cfg;SH=S.cfg.shots;S.hist=[];S.lock=S.cfg.mode=='familia'?S.cfg.fam:null;if(S.lock)S.ws=[S.lock,S.lock];S.prev=S.cfg.mode!='desafio';$('bPrev').classList.toggle('on',S.prev);$('bPrev').textContent='Mira: '+(S.prev?'ON':'OFF');$('bPrev').disabled=S.cfg.mode=='desafio';S.turn=0;S.await=false;S.pend=null;S.pw=null;S.over=false;S.busy=false;S.shot=null;S.trails=[];S.parts=[];S.score=[0,0];S.shots=[SH,SH];if(st){S.q=st.q||0;S.ob=st.ob.map(o=>({...o,born:Date.now()}));S.pl=[{x:0,y:0,hp:100},{x:0,y:0,hp:100}]}else gen();if(S.online&&S.net.me==0)send({t:'init',ob:ob2(),skin:S.sk,sym:S.sym,cfg:S.cfg,q:S.q});$('ov').classList.remove('show');upd();log(`Nova partida (${MODES[S.cfg.mode][0]})! ${GOAL[S.cfg.mode=='familia'?S.cfg.fam:S.cfg.mode]?'Objetivo: '+GOAL[S.cfg.mode=='familia'?S.cfg.fam:S.cfg.mode]+' ':''}Cada jogador tem a sua própria função e os seus próprios coeficientes. Cada jogador tem ${SH} tiros, sempre a partir do eixo y, no ponto (0; c). Cada acerto vale 1 ponto e o objeto atingido muda de lugar. Vence quem somar mais!`);sync()}
+function fire(rem){if(S.busy||S.over)return;if(S.online&&!rem&&S.turn!=S.net.me)return;if(S.online&&!rem)send({t:'fire',w:S.w,v:S.v[S.w]});sfx('fire');const r=sim(S.w,S.v[S.w]);S.shots[S.turn]--;S.busy=true;S.shot={r,i:0,c:COL[S.turn],p:S.turn};upd()}
 function boom(x,y,c,n=26){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=.05+Math.random()*.15;S.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c,z:3+Math.random()*5})}}
-function done(){const s=S.shot,r=s.r;r.br.forEach(b=>S.trails.push({pts:b.pts,c:s.c}));S.trails=S.trails.slice(-6);S.shot=null;
+function done(){const s=S.shot,r=s.r;r.br.forEach(b=>S.trails.push({pts:b.pts,c:s.c,p:s.p}));S.trails=S.trails.slice(-6);S.shot=null;
  if(S.online&&S.turn!=S.net.me){if(S.pend){const p=S.pend;S.pend=null;applyState(p)}else S.await=true;return}
- const hit=[...new Set(r.ob)];let mv=0;S.score[S.turn]+=hit.length;const hs=[];
- hit.forEach(o=>{hs.push({x:o.x,y:o.y,hp:o.hp});S.fx.push({x:o.x,y:o.y,t:1,c:LC[o.hp]});o.hp--;boom(o.x,o.y,'#c68642',30);if(o.hp<=0){S.ob=S.ob.filter(z=>z!==o)}else if(spot(o)){mv++;o.born=Date.now();boom(o.x,o.y,'#ffffff',10)}});
- const dead=hit.some(o=>o.hp<=0),msg=hit.length?`🎯 ${hit.length} acerto(s): +${hit.length} ponto(s)! ${dead?'Objeto destruído. ':''}${mv?'Quem sobreviveu mudou de lugar!':''}`:'❌ A curva não atingiu nenhum objeto. Compare a tabela com as coordenadas dos objetos.';
- log(msg);sfx(hit.length?(dead?'kill':'hit'):'miss');
- if(S.online)send({t:'state',ob:ob2(),score:S.score,shots:S.shots,hs,msg,dead});
+ let hit=[...new Set(r.ob)];const rep=[],w0=S.w,v0={...S.v[S.w]};let mv=0;if(S.cfg.mode=='mesmo')hit=hit.filter(o=>{o.u=o.u||[];if(o.u.includes(w0)){rep.push(o);return false}o.u.push(w0);return true});S.score[S.turn]+=hit.length;const hs=[];
+ hit.forEach(o=>{hs.push({x:o.x,y:o.y,hp:o.hp});S.fx.push({x:o.x,y:o.y,t:1,c:LC[o.hp]});o.hp--;boom(o.x,o.y,'#c68642',30);if(o.hp<=0){S.ob=S.ob.filter(z=>z!==o);if(S.cfg.mode=='mesmo'&&S.q>0){S.q--;const n=mk(99,99,4);if(spot(n))S.ob.push(n)}}else if(!o.fix&&spot(o)){mv++;o.born=Date.now();boom(o.x,o.y,'#ffffff',10)}});
+ const dead=hit.some(o=>o.hp<=0),msg=hit.length?`🎯 ${hit.length} acerto(s): +${hit.length} ponto(s)! ${dead?'Objeto destruído. ':''}${mv?'Quem sobreviveu mudou de lugar!':''}`:'❌ A curva não atingiu nenhum objeto.',ex=why(r,hit,rep,w0,v0),rec={n:S.hist.length+1,j:S.turn,w:W[w0].n,p:Object.entries(v0).map(([k,x])=>(k=='h'?'b':k)+'='+x).join(' '),ok:hit.length,ex:ex.replace(/<[^>]+>/g,' ')};S.hist.push(rec);
+ log(msg+(ex?'<br><small>'+ex+'</small>':''));sfx(hit.length?(dead?'kill':'hit'):'miss');
+ if(S.online)send({t:'state',ob:ob2(),score:S.score,shots:S.shots,hs,msg:msg+(ex?'<br><small>'+ex+'</small>':''),dead,rec,q:S.q});
  if(!S.ob.length||(S.shots[0]<=0&&S.shots[1]<=0)){end();return}
  setTimeout(next,1100)}
-function end(){sfx('win');S.over=true;S.busy=false;upd();const[a,b]=S.score;$('ovT').textContent=a==b?'Empate!':`${SYM[S.sym[a>b?0:1]][0]} venceu!`;$('ovD').textContent=`Placar final: ${a} × ${b} pontos.`;setTimeout(()=>$('ov').classList.add('show'),700)}
+function end(){sfx('win');S.over=true;S.busy=false;upd();const[a,b]=S.score;$('ovT').textContent=a==b?'Empate!':`${SYM[S.sym[a>b?0:1]][0]} venceu!`;const ac=[0,1].map(i=>{const h=S.hist.filter(r=>r.j==i);return h.filter(r=>r.ok).length+'/'+h.length});$('ovD').textContent=`Placar final: ${a} × ${b} pontos. Tentativas certeiras: ${ac[0]} × ${ac[1]}.`+(S.sol?` Solução possível: ${S.sol}.`:'');saveMatch(a,b);setTimeout(()=>$('ov').classList.add('show'),700)}
 function next(){S.turn=1-S.turn;S.pw=null;sfx('turn');if(S.shots[S.turn]<=0)S.turn=1-S.turn;S.busy=false;upd();sync();if(S.bot&&S.turn==1&&!S.over){S.busy=true;upd();setTimeout(botMove,900)}}
 function botMove(){let best=null;
- for(let k=0;k<700;k++){const w=Object.keys(W)[R(0,3)],v={};for(const key in W[w].p){const l=L[W[w].p[key][0]];v[key]=l[R(0,l.length-1)]}
+ for(let k=0;k<700;k++){const w=S.lock||Object.keys(W)[R(0,3)],v={};for(const key in W[w].p){const l=L[W[w].p[key][0]];v[key]=l[R(0,l.length-1)]}
   const sc=new Set(sim(w,v).ob).size;if(!best||sc>best.sc)best={w,v,sc}}
  S.w=best.w;S.v[best.w]=best.v;S.busy=false;upd();log('🤖 O bot montou a função mostrada ao lado. Confira a fórmula!');setTimeout(()=>{S.busy=false;fire()},1400)}
 // ---------- Desenho ----------
@@ -290,18 +324,18 @@ function draw(){cx.clearRect(0,0,W_,H_);S.cy+=(V(S.v[S.w].c)-S.cy)*.2;
  S.ob.forEach(o=>{const c=LC[o.hp],X=tx(o.x),Y=ty(o.y),k=Math.min(1,(Date.now()-(o.born||0))/250),hw=o.w*sx/2,hh=o.h*sy/2,iw=hw*.78,ih=hh*.78;
   cx.save();cx.translate(X,Y);cx.scale(k,k);cx.translate(-X,-Y);
   cx.save();cx.translate(4,4);path(o);cx.fillStyle=TH.ink+'55';cx.fill();cx.restore();
-  path(o);cx.fillStyle=c;cx.fill();cx.strokeStyle=TH.ink;cx.lineWidth=3;cx.stroke();
+  path(o);cx.fillStyle=c;cx.fill();cx.strokeStyle=TH.ink;cx.lineWidth=3;cx.stroke();cx.font=`700 ${fs*1.1}px Fredoka,sans-serif`;cx.fillStyle=TH.ink;cx.textAlign='left';cx.fillText(o.hp,X-hw+4,Y-hh+fs*1.1);cx.textAlign='center';
   if(SK.o){cx.font=`700 ${Math.min(hw,hh)*1.5}px Fredoka,sans-serif`;cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#14141f';cx.fillText(SK.o,X,Y+1);cx.textBaseline='alphabetic'}else{cx.lineWidth=2;cx.strokeRect(X-iw,Y-ih,iw*2,ih*2);cx.beginPath();cx.moveTo(X-iw,Y-ih);cx.lineTo(X+iw,Y+ih);cx.moveTo(X+iw,Y-ih);cx.lineTo(X-iw,Y+ih);cx.stroke()}
   const d=(o.max||o.hp)-o.hp;if(d>0){cx.lineWidth=2.5;cx.beginPath();for(let n=0;n<d*2;n++){const a=n*1.7+1;cx.moveTo(X+Math.cos(a)*hw*.15,Y+Math.sin(a)*hh*.15);cx.lineTo(X+Math.cos(a+.3)*hw*.55,Y+Math.sin(a+.3)*hh*.5);cx.lineTo(X+Math.cos(a)*hw*.95,Y+Math.sin(a)*hh*.9)}cx.stroke()}
   cx.restore();
-  cx.textAlign='center';cx.font=`${fs*.9}px Fredoka,sans-serif`;cx.fillStyle=TH.txt;cx.fillText(`(${o.x};${o.y})`,X,ty(o.y-o.h/2)+fs+3)});
+  cx.textAlign='center';cx.font=`${fs*.9}px Fredoka,sans-serif`;cx.fillStyle=TH.txt;cx.fillText(`(${o.x};${o.y})${o.u&&o.u.length?' '+o.u.map(k=>W[k].n[0]).join(''):''}`,X,ty(o.y-o.h/2)+fs+3)});
  S.fx=S.fx.filter(f=>f.t>0);S.fx.forEach(f=>{f.t-=.025;const q=1-f.t,X=tx(f.x),Y=ty(f.y),z=sx*.5;cx.globalAlpha=Math.max(0,f.t);
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([i,j],n)=>{cx.save();cx.translate(X+i*(z/2+q*sx*.9),Y+j*(z/2+q*sy*.9)+q*q*sy*2);cx.rotate(i*j*q*2.5+n);cx.fillStyle=f.c;cx.strokeStyle=TH.ink;cx.lineWidth=2.5;cx.fillRect(-z/2,-z/2,z,z);cx.strokeRect(-z/2,-z/2,z,z);cx.restore()});cx.globalAlpha=1});
- S.trails.forEach(t=>{cx.strokeStyle=t.c+'55';cx.lineWidth=2;cx.beginPath();t.pts.forEach(([x,y],i)=>i?cx.lineTo(tx(x),ty(y)):cx.moveTo(tx(x),ty(y)));cx.stroke()});
- if(S.prev&&!S.busy&&!S.over&&S.pv){cx.setLineDash([3,6]);cx.strokeStyle=COL[S.turn];cx.lineWidth=2.5;cx.beginPath();S.pv.br.forEach(b=>{cx.moveTo(tx(0),ty(S.pv.c));b.pts.forEach(([x,y])=>cx.lineTo(tx(x),ty(y)))});cx.stroke();cx.setLineDash([])}
- if(S.shot){const s=S.shot,mx=Math.max(s.r.br[0].pts.length,s.r.br[1].pts.length);s.i=Math.min(s.i+4,mx);cx.strokeStyle=s.c;cx.lineWidth=3;cx.shadowColor=s.c;cx.shadowBlur=0;
+ S.trails.forEach(t=>{cx.setLineDash(t.p?[8,5]:[]);cx.strokeStyle=t.c+'55';cx.lineWidth=2;cx.beginPath();t.pts.forEach(([x,y],i)=>i?cx.lineTo(tx(x),ty(y)):cx.moveTo(tx(x),ty(y)));cx.stroke()});cx.setLineDash([]);
+ if(S.prev&&!S.busy&&!S.over&&S.pv){cx.setLineDash(S.turn?[10,4,2,4]:[3,6]);cx.strokeStyle=COL[S.turn];cx.lineWidth=2.5;cx.beginPath();S.pv.br.forEach(b=>{cx.moveTo(tx(0),ty(S.pv.c));b.pts.forEach(([x,y])=>cx.lineTo(tx(x),ty(y)))});cx.stroke();cx.setLineDash([])}
+ if(S.shot){const s=S.shot,mx=Math.max(s.r.br[0].pts.length,s.r.br[1].pts.length);s.i=Math.min(s.i+4,mx);cx.strokeStyle=s.c;cx.lineWidth=3;cx.shadowColor=s.c;cx.shadowBlur=0;cx.setLineDash(s.p?[8,5]:[]);
  s.r.br.forEach(b=>{const n=Math.min(s.i,b.pts.length);cx.beginPath();cx.moveTo(tx(0),ty(s.r.c));for(let i=0;i<n;i++)cx.lineTo(tx(b.pts[i][0]),ty(b.pts[i][1]));cx.stroke();
-  if(n){const[x,y]=b.pts[n-1];cx.save();cx.fillStyle='#ffd43b';cx.strokeStyle=TH.ink;cx.lineWidth=2.5;cx.beginPath();cx.arc(tx(x),ty(y),6,0,6.3);cx.fill();cx.stroke();cx.restore()}});cx.shadowBlur=0;if(s.i>=mx)done()}
+  if(n){const[x,y]=b.pts[n-1];cx.save();cx.setLineDash([]);cx.fillStyle='#ffd43b';cx.strokeStyle=TH.ink;cx.lineWidth=2.5;cx.beginPath();cx.arc(tx(x),ty(y),6,0,6.3);cx.fill();cx.stroke();cx.restore()}});cx.shadowBlur=0;cx.setLineDash([]);if(s.i>=mx)done()}
  const tm=Date.now()/400;
  S.pl.forEach((p,i)=>{if(i!=S.turn)return;const X=tx(p.x),Y=ty(S.cy),r=sx*.62,c=COL[i];const pu=S.turn==i?1+Math.sin(tm)*.08:1;
   const g=cx.createRadialGradient(X,Y,0,X,Y,r*2.2);g.addColorStop(0,c+'33');g.addColorStop(1,'transparent');cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,r*2.2,0,6.3);cx.fill();
@@ -314,14 +348,14 @@ function draw(){cx.clearRect(0,0,W_,H_);S.cy+=(V(S.v[S.w].c)-S.cy)*.2;
 function pt(e){const r=cv.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*24+X0,y=Y1-(e.clientY-r.top)/r.height*14;$('cur').textContent=`(${x.toFixed(1)}; ${y.toFixed(1)})`}
 cv.addEventListener('pointerdown',pt);cv.addEventListener('pointermove',pt);
 $('fire').onclick=()=>fire();$('bAgain').onclick=again;$('bNew').onclick=again;
-$('bPrev').onclick=()=>{S.prev=!S.prev;$('bPrev').classList.toggle('on',S.prev);$('bPrev').textContent='Mira: '+(S.prev?'ON':'OFF');upd()};
+$('bPrev').onclick=()=>{if(S.cfg.mode=='desafio')return;S.prev=!S.prev;$('bPrev').classList.toggle('on',S.prev);$('bPrev').textContent='Mira: '+(S.prev?'ON':'OFF');upd()};
 $('bMode').onclick=()=>{if(S.online){if(!confirm('Sair da partida online?'))return;leave();S.over=true}$('st').classList.add('show')};
 [0,1].forEach(i=>$('sy'+i).onclick=()=>{if(S.online&&i!=S.net.me)return;S.sym[i]=(S.sym[i]+1)%SYM.length;if(S.online)send({t:'sym',i,v:S.sym[i]});upd()});
-$('st').onclick=e=>{ac();const b=e.target.closest('button');if(!b)return;if(b.dataset.th)setTheme(b.dataset.th);else if('sk' in b.dataset){if(S.online)return;applySkin(b.dataset.sk)}else if(b.dataset.m)setMode(b.dataset.m)};
-$('bGo').onclick=()=>{leave();S.bot=MODE=='bot';$('st').classList.remove('show');newGame()};$('bHost').onclick=host;$('bJoin').onclick=join;
+$('st').onclick=e=>{ac();const b=e.target.closest('button');if(!b)return;if(b.dataset.th)setTheme(b.dataset.th);else if('sk' in b.dataset){if(S.online)return;applySkin(b.dataset.sk)}else if(b.dataset.m)setMode(b.dataset.m);else if(b.dataset.ch){readCfg();S.cfg.mode=b.dataset.ch;cfgUI()}};
+$('bGo').onclick=()=>{readCfg();leave();S.bot=MODE=='bot';$('st').classList.remove('show');newGame()};$('bHost').onclick=()=>{readCfg();host()};$('bRg').onclick=rgShow;$('rgX').onclick=()=>$('rg').classList.remove('show');$('rgC').onclick=()=>{const t=$('rgT');t.value=csv();t.hidden=false;t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}};$('bJoin').onclick=join;
 $('bSnd').onclick=()=>{MUTE=!MUTE;sv('bc_mute',MUTE?1:0);$('bSnd').textContent=MUTE?'Som: desligado':'Som: ligado'};
 document.addEventListener('click',e=>{if(e.target.closest('button')){ac();sfx('click')}});
-MUTE=ld('bc_mute')=='1';$('bSnd').textContent=MUTE?'Som: desligado':'Som: ligado';setTheme(ld('bc_th')||'caderno');applySkin(ld('bc_sk')||0);build();rs();newGame();draw();addEventListener("load",()=>{S.pw=null;upd()});
+MUTE=ld('bc_mute')=='1';$('bSnd').textContent=MUTE?'Som: desligado':'Som: ligado';setTheme(ld('bc_th')||'caderno');applySkin(ld('bc_sk')||0);try{Object.assign(S.cfg,JSON.parse(ld('bc_cfg')||'{}'))}catch(e){}cfgUI();build();rs();newGame();draw();addEventListener("load",()=>{S.pw=null;upd()});
 </script>
 </body>
 </html>
